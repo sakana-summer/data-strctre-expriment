@@ -13,14 +13,14 @@ typedef struct phone
 
 typedef struct phonebook
 {
-    phone contacts[100];
-    int count;
+    phone data;             
+    struct phonebook* next; 
 }phonebook;
 
 phonebook* createPhonebook() {
-    phonebook* newPhonebook = new phonebook;
-    newPhonebook->count = 0;
-    return newPhonebook;
+    phonebook* head = new phonebook;
+    head->next = NULL;
+    return head;
 }
 
 void menu() {
@@ -31,59 +31,71 @@ void menu() {
     cout << "5. 退出" << endl;
 }
 
-void outputphonebook(phonebook* pb) {
-    cout << "通讯录中共有" << pb->count << "个联系人" << endl;
-    for (int i = 0; i < pb->count; i++) {
-        cout << "姓名：" << pb->contacts[i].name << endl;
-        cout << "生日：" << pb->contacts[i].birthday << endl;
-        cout << "电话：" << pb->contacts[i].telephone << endl;
-        cout << "地址：" << pb->contacts[i].address << endl;
+void outputphonebook(phonebook* head) {
+    phonebook* p = head->next; 
+    if (p == NULL) {
+        cout << "通讯录为空！" << endl;
+        return;
+    }
+
+    while (p != NULL) { 
+        cout << "姓名：" << p->data.name << endl;
+        cout << "生日：" << p->data.birthday << endl;
+        cout << "电话：" << p->data.telephone << endl;
+        cout << "地址：" << p->data.address << endl;
+        cout << "--------------------" << endl;
+        p = p->next; 
     }
 }
 
-phone* serchbyname(phonebook* pb, char* name)
+phonebook* serchbyname(phonebook* head, char* name)
 {
-    for (int i = 0; i < pb->count; i++) {
-        if (strcmp(pb->contacts[i].name, name) == 0) {
-            return &pb->contacts[i];
+    phonebook* p = head->next;
+    while (p != NULL) {
+        if (strcmp(p->data.name, name) == 0) {
+            return p; 
         }
-    }
-    return NULL;
-}
-phone* serchbytelephone(phonebook* pb, char* telephone)
-{
-    for (int i = 0; i < pb->count; i++) {
-        if (strcmp(pb->contacts[i].telephone, telephone) == 0) {
-            return &pb->contacts[i];
-        }
-    }
-    return NULL;
-}
-phone* serchbybirthday(phonebook* pb, char* birthday)
-{
-    for (int i = 0; i < pb->count; i++) {
-        if (strcmp(pb->contacts[i].birthday, birthday) == 0) {
-            return &pb->contacts[i];
-        }
-    }
-    return NULL;
-}
-phone* serchbyaddress(phonebook* pb, char* address)
-{
-    for (int i = 0; i < pb->count; i++) {
-        if (strcmp(pb->contacts[i].address, address) == 0) {
-            return &pb->contacts[i];
-        }
+        p = p->next;
     }
     return NULL;
 }
 
-bool InsertContact(phonebook* pb) {
-    if (pb->count >= 100) {
-        cout << "通讯录已满，无法添加联系人" << endl;
-        return false;
+phonebook* serchbytelephone(phonebook* head, char* telephone)
+{
+    phonebook* p = head->next;
+    while (p != NULL) {
+        if (strcmp(p->data.telephone, telephone) == 0) {
+            return p;
+        }
+        p = p->next;
     }
+    return NULL;
+}
 
+phonebook* serchbybirthday(phonebook* head, char* birthday)
+{
+    phonebook* p = head->next;
+    while (p != NULL) {
+        if (strcmp(p->data.birthday, birthday) == 0) {
+            return p;
+        }
+        p = p->next;
+    }
+    return NULL;
+}
+
+phonebook* serchbyaddress(phonebook* head, char* address)
+{
+    phonebook* p = head->next;
+    while (p != NULL) {
+        if (strcmp(p->data.address, address) == 0) {
+            return p;
+        }
+        p = p->next;
+    }
+    return NULL;
+}
+bool InsertContact(phonebook* head) {
     phone newContact;
     cout << "请输入联系人姓名：";
     cin >> newContact.name;
@@ -93,42 +105,51 @@ bool InsertContact(phonebook* pb) {
     cin >> newContact.telephone;
     cout << "请输入联系人地址：";
     cin >> newContact.address;
-    pb->contacts[pb->count] = newContact;
-    pb->count++;
+    phonebook* newNode = new phonebook;
+    newNode->data = newContact; 
+    newNode->next = NULL;       
+    phonebook* p = head;
+    while (p->next != NULL) { 
+        p = p->next;
+    }
+    p->next = newNode; 
+
     cout << "添加成功" << endl;
     return true;
 }
 
-bool DeleteContact(phonebook* pb, char* name) {
-    for (int i = 0; i < pb->count; i++) {
-        if (strcmp(pb->contacts[i].name, name) == 0) {
-            for (int j = i; j < pb->count - 1; j++) {
-                pb->contacts[j] = pb->contacts[j + 1];
-            }
-            pb->count--;
+bool DeleteContact(phonebook* head, char* name) {
+    phonebook* p = head; 
+
+    while (p->next != NULL) { 
+        if (strcmp(p->next->data.name, name) == 0) {
+            phonebook* temp = p->next; 
+            p->next = temp->next;      
+            delete temp;               
             cout << "删除成功" << endl;
             return true;
         }
+        p = p->next;
     }
     cout << "未找到联系人" << endl;
     return false;
 }
 
-void SearchContact(phonebook* pb, char* name) {
-    phone* contact = serchbyname(pb, name);
+void SearchContact(phonebook* head, char* name) {
+    phonebook* contact = serchbyname(head, name);
     if (contact != NULL) {
-        cout << "姓名：" << contact->name << endl;
-        cout << "生日：" << contact->birthday << endl;
-        cout << "电话：" << contact->telephone << endl;
-        cout << "地址：" << contact->address << endl;
+        cout << "姓名：" << contact->data.name << endl;
+        cout << "生日：" << contact->data.birthday << endl;
+        cout << "电话：" << contact->data.telephone << endl;
+        cout << "地址：" << contact->data.address << endl;
     }
     else {
         cout << "未找到联系人" << endl;
     }
 }
 
-void ShowAllContacts(phonebook* pb) {
-    outputphonebook(pb);
+void ShowAllContacts(phonebook* head) {
+    outputphonebook(head);
 }
 
 void exitProgram() {
